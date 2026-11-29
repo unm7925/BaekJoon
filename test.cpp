@@ -2,68 +2,80 @@
 
 using namespace std;
 
-int n, m;
-string board[50];
-int dp[50][50];
-bool onPath[50][50];
-bool infinite = false;
+int n;
+int m = 0;
+int group = 0;
+string grid[50];
+bool visited[50];
 
-int dy[4] = {-1, 1, 0, 0};
-int dx[4] = {0, 0, -1, 1};
-
-int dfs(int y, int x)
+/*
+n == 1일경우 수정 할 필요없어서 0회
+도시 하나가 아에 아무것도 이어지지않을경우 불가능으로 -1
+도로의 수가 도시의 수 -1 보다 적을 경우 불가능 -1
+횟수는 총 그륩의 수 -1회가 최소
+*/
+void dfs(int current)
 {
-    if (y < 0 || y >= n || x < 0 || x >= m || board[y][x] == 'H')
-        return 0;
+    if (visited[current] == true)
+        return;
 
-    if (onPath[y][x])
+    visited[current] = true;
+    for (int i = 0; i < n; i++)
     {
-        infinite = true;
-        return 0;
+        if (grid[current][i] == 'Y')
+        {
+            dfs(i);
+        }
     }
-
-    if (dp[y][x] != -1)
-    {
-        return dp[y][x];
-    }
-    onPath[y][x] = true;
-    int dir = board[y][x] - '0';
-    int best = 0;
-    for (int i = 0; i < 4; i++)
-    {
-        int ny = y + dy[i] * dir;
-        int nx = x + dx[i] * dir;
-
-        best = max(best, dfs(ny, nx));
-    }
-    onPath[y][x] = false;
-    dp[y][x] = best + 1;
-    return dp[y][x];
 }
-
 int main()
 {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
     cout.tie(NULL);
 
-    cin >> n >> m;
+    cin >> n;
+
+    if (n == 1)
+    {
+        cout << 0;
+        return 0;
+    }
 
     for (int i = 0; i < n; i++)
     {
-        cin >> board[i];
+        int count = 0;
+        cin >> grid[i];
+        for (int j = 0; j < n; j++)
+        {
+            if (grid[i][j] == 'Y')
+            {
+                m++;
+                count++;
+            }
+        }
+        if (count == 0)
+        {
+            cout << -1;
+            return 0;
+        }
     }
 
-    memset(dp, -1, sizeof(dp));
-
-    int answer = dfs(0, 0);
-
-    if (infinite == false)
+    if (m / 2 < n - 1)
     {
-        cout << answer;
-    }
-    else
         cout << -1;
+        return 0;
+    }
 
+    for (int i = 0; i < n; i++)
+    {
+        if (visited[i] == false)
+        {
+            dfs(i);
+            group++;
+        }
+    }
+
+    cout << group - 1;
     return 0;
 }
