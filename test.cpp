@@ -2,29 +2,36 @@
 
 using namespace std;
 
-int n;
-int m = 0;
-int group = 0;
-string grid[50];
-bool visited[50];
-
 /*
-n == 1일경우 수정 할 필요없어서 0회
-도시 하나가 아에 아무것도 이어지지않을경우 불가능으로 -1
-도로의 수가 도시의 수 -1 보다 적을 경우 불가능 -1
-횟수는 총 그륩의 수 -1회가 최소
-*/
-void dfs(int current)
-{
-    if (visited[current] == true)
-        return;
 
-    visited[current] = true;
-    for (int i = 0; i < n; i++)
+ */
+int m, n;
+int grid[1000][1000];
+queue<pair<int, int>> que;
+int day[1000][1000];
+
+int dy[4] = {-1, 1, 0, 0};
+int dx[4] = {0, 0, -1, 1};
+
+void bfs()
+{
+    while (!que.empty())
     {
-        if (grid[current][i] == 'Y')
+        int y = que.front().first;
+        int x = que.front().second;
+
+        que.pop();
+
+        for (int i = 0; i < 4; i++)
         {
-            dfs(i);
+            int ny = y + dy[i];
+            int nx = x + dx[i];
+            if (0 <= ny && ny < n && 0 <= nx && nx < m && grid[ny][nx] == 0)
+            {
+                que.push({ny, nx});
+                grid[ny][nx] = 1;
+                day[ny][nx] = day[y][x] + 1;
+            }
         }
     }
 }
@@ -34,48 +41,45 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    cin >> n;
-
-    if (n == 1)
-    {
-        cout << 0;
-        return 0;
-    }
+    cin >> m >> n;
 
     for (int i = 0; i < n; i++)
     {
-        int count = 0;
-        cin >> grid[i];
-        for (int j = 0; j < n; j++)
+        for (int j = 0; j < m; j++)
         {
-            if (grid[i][j] == 'Y')
+            cin >> grid[i][j];
+            if (grid[i][j] == 1)
             {
-                m++;
-                count++;
+                que.push({i, j});
             }
         }
-        if (count == 0)
-        {
-            cout << -1;
-            return 0;
-        }
     }
 
-    if (m / 2 < n - 1)
-    {
-        cout << -1;
-        return 0;
-    }
+    bfs();
 
     for (int i = 0; i < n; i++)
     {
-        if (visited[i] == false)
+        for (int j = 0; j < m; j++)
         {
-            dfs(i);
-            group++;
+            if (grid[i][j] == 0)
+            {
+                cout << -1;
+                return 0;
+            }
         }
     }
 
-    cout << group - 1;
+    int best = 0;
+    for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < m; j++)
+        {
+            if (best < day[i][j])
+            {
+                best = day[i][j];
+            }
+        }
+    }
+    cout << best;
     return 0;
 }
