@@ -8,7 +8,7 @@ struct Node
     int qdist;
 };
 
-bool visitied[2][1000][1000];
+bool visited[2][1000][1000];
 string grid[1000];
 
 int n, m;
@@ -51,10 +51,10 @@ int bfs()
                 nbreak = 1;
             }
 
-            if (visitied[nbreak][ny][nx])
+            if (visited[nbreak][ny][nx])
                 continue;
 
-            visitied[nbreak][ny][nx] = true;
+            visited[nbreak][ny][nx] = true;
 
             que.push({ny, nx, nbreak, dist + 1});
         }
@@ -75,7 +75,7 @@ int main()
         cin >> grid[i];
     }
     que.push({0, 0, 0, 1});
-    visitied[0][0][0] = true;
+    visited[0][0][0] = true;
     cout << bfs();
     return 0;
 }
