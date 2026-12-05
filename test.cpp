@@ -5,6 +5,10 @@ using namespace std;
 /*
 
  */
+int n, m, k;
+string grid[1000];
+bool visited[11][1000][1000];
+
 struct Node
 {
     int y;
@@ -12,10 +16,6 @@ struct Node
     int broken;
     int dist;
 };
-
-int n, m;
-bool visited[2][1000][1000];
-string grid[1000];
 
 int dy[4] = {-1, 1, 0, 0};
 int dx[4] = {0, 0, -1, 1};
@@ -27,39 +27,37 @@ int bfs()
     while (!que.empty())
     {
         Node node = que.front();
+
         int by = node.y;
         int bx = node.x;
-        int bBroken = node.broken;
-        int bDist = node.dist;
-
-        que.pop();
+        int bbroken = node.broken;
+        int distance = node.dist;
 
         if (by == n - 1 && bx == m - 1)
-        {
-            return bDist;
-        }
+            return distance;
 
+        que.pop();
         for (int i = 0; i < 4; i++)
         {
             int ny = by + dy[i];
             int nx = bx + dx[i];
-            int nbreak = bBroken;
+            int nb = bbroken;
 
-            if (ny < 0 || n <= ny || nx < 0 || m <= nx)
+            if (ny < 0 || ny >= n || nx < 0 || nx >= m)
                 continue;
-
             if (grid[ny][nx] == '1')
             {
-                if (nbreak == 0)
-                    nbreak = 1;
+                if (nb < k)
+                {
+                    nb++;
+                }
                 else
                     continue;
             }
-            if (visited[nbreak][ny][nx] == true)
+            if (visited[nb][ny][nx] == true)
                 continue;
-
-            que.push({ny, nx, nbreak, bDist + 1});
-            visited[nbreak][ny][nx] = true;
+            que.push({ny, nx, nb, distance + 1});
+            visited[nb][ny][nx] = true;
         }
     }
     return -1;
@@ -71,7 +69,7 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    cin >> n >> m;
+    cin >> n >> m >> k;
 
     for (int i = 0; i < n; i++)
     {
@@ -80,8 +78,8 @@ int main()
 
     que.push({0, 0, 0, 1});
     visited[0][0][0] = true;
-    int answer = bfs();
 
+    int answer = bfs();
     cout << answer;
 
     return 0;
