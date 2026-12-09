@@ -1,73 +1,32 @@
 #include <bits/stdc++.h>
 
-using namespace std;
-
 /*
-n m 행 열 받기
-grid string으로 그리기
-node y , x , broken 값 받기
-deq로 bfs 구현하기
-wall[100][100] 으로 방문값 , 최소 벽 뚫값 저장하기 ( 방문은 -1로 설정해서 -1아닐땐 안감 )
-벽 부시는거의 최소값을 해야하기때문에
-빈방이면 앞, 벽있는 곳은 뒤로해서 벽있는건 꺼내는 순서를나중으로 미룸으로써 최솟값 빨리 구하기.
-2. 벽 있는 부분을 뒤로 미룸으로써 어차피 제일 빨리 발견되는게 최솟값일테니까
- */
-int n, m;
+    int INF = 1e9;
+    V E K 받기
 
-struct Node
-{
-    int y;
-    int x;
-    int broken;
-};
+    vec[20001]; ( [u] = {v,w }); (페어)
 
-string grid[100];
-int wall[100][100];
+    dist fill로 inf로 다 채우기
 
-deque<Node> deq;
+    cin >> u v w 받아서 벡터에 그대로 넣기
 
-int dy[4] = {-1, 1, 0, 0};
-int dx[4] = {0, 0, -1, 1};
+    가중치 비교해서 적은값 갱신하기
 
-int bfs()
-{
-    while (!deq.empty())
-    {
-        Node node = deq.front();
+    빌때까지 푸시 팝 반복
 
-        int by = node.y;
-        int bx = node.x;
-        int bb = node.broken;
 
-        deq.pop_front();
+    우선순위 q (오름차순) (페어) [ 거리, 정점 ]
+    k 지점 0 넣기
 
-        if (by == n - 1 && bx == m - 1)
-            return wall[by][bx];
+*/
+using namespace std;
+const int INF = 1e9;
+int V, E, K;
 
-        for (int i = 0; i < 4; i++)
-        {
-            int ny = by + dy[i];
-            int nx = bx + dx[i];
-            int nb = bb;
+vector<pair<int, int>> vec[20001];
+int dist[20001];
 
-            if (ny < 0 || n <= ny || nx < 0 || m <= nx)
-                continue;
-            if (wall[ny][nx] != -1)
-                continue;
-            if (grid[ny][nx] == '1')
-            {
-                nb += 1;
-                deq.push_back({ny, nx, nb});
-            }
-            else
-            {
-                deq.push_front({ny, nx, nb});
-            }
-            wall[ny][nx] = nb;
-        }
-    }
-    return wall[n - 1][m - 1];
-}
+priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 
 int main()
 {
@@ -75,17 +34,43 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    cin >> m >> n;
+    fill(dist, dist + 20001, INF);
 
-    for (int i = 0; i < n; i++)
+    cin >> V >> E >> K;
+
+    for (int i = 1; i <= E; i++)
     {
-        cin >> grid[i];
-    }
+        int u, v, w;
+        cin >> u >> v >> w;
 
-    memset(wall, -1, sizeof(wall));
-    wall[0][0] = 0;
-    deq.push_front({0, 0, 0});
-    int answer = bfs();
-    cout << answer;
+        vec[u].push_back({v, w});
+    }
+    dist[K] = 0;
+
+    pq.push({0, K});
+
+    while (!pq.empty())
+    {
+        int distance = pq.top().first;
+        int top = pq.top().second;
+        pq.pop();
+        if (distance > dist[top])
+            continue;
+        for (int i = 0; i < vec[top].size(); i++)
+        {
+            if (dist[top] + vec[top][i].second < dist[vec[top][i].first])
+            {
+                dist[vec[top][i].first] = dist[top] + vec[top][i].second;
+                pq.push({dist[vec[top][i].first], vec[top][i].first});
+            }
+        }
+    }
+    for (int i = 1; i <= V; i++)
+    {
+        if (dist[i] == INF)
+            cout << "INF" << "\n";
+        else
+            cout << dist[i] << "\n";
+    }
     return 0;
 }

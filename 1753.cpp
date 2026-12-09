@@ -68,12 +68,12 @@ int main()
 
         for (int i = 0; i < vec[node].size(); i++)
         {
-            int first = vec[node][i].first;
-            int second = vec[node][i].second;
-            if (dist[node] + second < dist[first])
+            int next = vec[node][i].first;
+            int cost = vec[node][i].second;
+            if (dist[node] + cost < dist[next])
             {
-                dist[first] = dist[node] + second;
-                pq.push({dist[first], first});
+                dist[next] = dist[node] + cost;
+                pq.push({dist[next], next});
             }
         }
     }
