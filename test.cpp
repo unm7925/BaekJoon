@@ -1,30 +1,36 @@
 #include <bits/stdc++.h>
 
-/*
+/* 문제 수도 코드
+    int N [도시] , M [버스], A[출발지점], B[끝지점] 선언;
+    int cost[1001] => [도착지점] 까지 가는 비용
     int INF = 1e9;
-    V E K 받기
+    vector[출발] = { 도착, 코스트 }
+    pq = {비용, 도시} → pair는 첫 번째 값으로 정렬되라서, 비용을 앞에 둬야 싼 것부터 나옴 오름차순 정렬
 
-    vec[20001]; ( [u] = {v,w }); (페어)
+    n m 받기
+    for( m ) 까지 vec[출발] 도착 코스트 넣기
 
-    dist fill로 inf로 다 채우기
+    a b 받기
 
-    cin >> u v w 받아서 벡터에 그대로 넣기
+    cost 모두 최댓값으로 채우기
+    cost 출발 지점 값 0 대입
+    첫 지점 pq 푸시하기 ( 첫지점이자 도착지점이 첫이니까 0, 코스트도 0);
 
-    가중치 비교해서 적은값 갱신하기
+    pq가 빌때까지 돌리기
+    pq 탑 변수 빼기
+    도착 지점일시 바로 값 출력
 
-    빌때까지 푸시 팝 반복
+    코스트가 같은 출발지점 코스트 들 비교 시 더 높을경우 바로 패싱
+    조건 밖 값 패싱
 
-
-    우선순위 q (오름차순) (페어) [ 거리, 정점 ]
-    k 지점 0 넣기
-
+    조건 부합 시 다시 푸시 및 cost[다음지점] 값 갱신
 */
 using namespace std;
-const int INF = 1e9;
-int V, E, K;
 
-vector<pair<int, int>> vec[20001];
-int dist[20001];
+int n, m, a, b;
+int INF = 1e9;
+vector<pair<int, int>> vec[1001];
+int cost[1001];
 
 priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 
@@ -34,43 +40,48 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    fill(dist, dist + 20001, INF);
+    cin >> n >> m;
 
-    cin >> V >> E >> K;
-
-    for (int i = 1; i <= E; i++)
+    for (int i = 0; i < m; i++)
     {
-        int u, v, w;
-        cin >> u >> v >> w;
+        int start, end, money;
 
-        vec[u].push_back({v, w});
+        cin >> start >> end >> money;
+
+        vec[start].push_back({end, money});
     }
-    dist[K] = 0;
 
-    pq.push({0, K});
+    cin >> a >> b;
+
+    fill(cost, cost + 1001, INF);
+    cost[a] = 0;
+    pq.push({0, a});
 
     while (!pq.empty())
     {
-        int distance = pq.top().first;
-        int top = pq.top().second;
+        int money = pq.top().first;
+        int node = pq.top().second;
+
         pq.pop();
-        if (distance > dist[top])
+        if (money > cost[node])
             continue;
-        for (int i = 0; i < vec[top].size(); i++)
+        if (node == b)
         {
-            if (dist[top] + vec[top][i].second < dist[vec[top][i].first])
+            cout << money;
+            return 0;
+        }
+        for (int i = 0; i < vec[node].size(); i++)
+        {
+            int vecF = vec[node][i].first;
+            int vecS = vec[node][i].second;
+
+            if (cost[node] + vecS < cost[vecF])
             {
-                dist[vec[top][i].first] = dist[top] + vec[top][i].second;
-                pq.push({dist[vec[top][i].first], vec[top][i].first});
+                cost[vecF] = cost[node] + vecS;
+                pq.push({cost[vecF], vecF});
             }
         }
     }
-    for (int i = 1; i <= V; i++)
-    {
-        if (dist[i] == INF)
-            cout << "INF" << "\n";
-        else
-            cout << dist[i] << "\n";
-    }
+
     return 0;
 }
