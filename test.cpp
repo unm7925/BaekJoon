@@ -3,6 +3,7 @@
 /* 문제 수도 코드
     int N [도시] , M [버스], A[출발지점], B[끝지점] 선언;
     int cost[1001] => [도착지점] 까지 가는 비용
+    int prev[1001] => 지나간 기록
     int INF = 1e9;
     vector[출발] = { 도착, 코스트 }
     pq = {비용, 도시} → pair는 첫 번째 값으로 정렬되라서, 비용을 앞에 둬야 싼 것부터 나옴 오름차순 정렬
@@ -31,6 +32,7 @@ int n, m, a, b;
 int INF = 1e9;
 vector<pair<int, int>> vec[1001];
 int cost[1001];
+int prevs[1001];
 
 priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 
@@ -67,7 +69,23 @@ int main()
             continue;
         if (node == b)
         {
-            cout << money;
+            cout << money << "\n";
+            vector<int> v;
+            int end = b;
+            while (end != a)
+            {
+                v.push_back(end);
+                end = prevs[end];
+            }
+            v.push_back(a);
+
+            cout << v.size() << "\n";
+            reverse(v.begin(), v.end());
+
+            for (int i = 0; i < v.size(); i++)
+            {
+                cout << v[i] << " ";
+            }
             return 0;
         }
         for (int i = 0; i < vec[node].size(); i++)
@@ -79,6 +97,7 @@ int main()
             {
                 cost[vecF] = cost[node] + vecS;
                 pq.push({cost[vecF], vecF});
+                prevs[vecF] = node;
             }
         }
     }
