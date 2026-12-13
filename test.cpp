@@ -1,40 +1,66 @@
 #include <bits/stdc++.h>
 
 /* 문제 수도 코드
-    int N [도시] , M [버스], A[출발지점], B[끝지점] 선언;
-    int cost[1001] => [도착지점] 까지 가는 비용
-    int prev[1001] => 지나간 기록
+    int N E V1 V2 선언
     int INF = 1e9;
-    vector[출발] = { 도착, 코스트 }
-    pq = {비용, 도시} → pair는 첫 번째 값으로 정렬되라서, 비용을 앞에 둬야 싼 것부터 나옴 오름차순 정렬
 
-    n m 받기
-    for( m ) 까지 vec[출발] 도착 코스트 넣기
+    vector<pair<int,int>> grid[800];
 
-    a b 받기
+    함수 안 int dist[801];
 
-    cost 모두 최댓값으로 채우기
-    cost 출발 지점 값 0 대입
-    첫 지점 pq 푸시하기 ( 첫지점이자 도착지점이 첫이니까 0, 코스트도 0);
+    함수 안 pq<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>> pq;
 
-    pq가 빌때까지 돌리기
-    pq 탑 변수 빼기
-    도착 지점일시 바로 값 출력
+    함수 안 dist, pq → 전역이면 이전 호출 결과가 남아서 다음 구간 계산에 섞임
 
-    코스트가 같은 출발지점 코스트 들 비교 시 더 높을경우 바로 패싱
-    조건 밖 값 패싱
+    for문 돌릴 때 start, end 벡터에 푸시백 하는거 반대로도 푸시백해줌 ( 양방이라서 )
+    4. inf 값합산으로 값범위 터져서 ?
 
-    조건 부합 시 다시 푸시 및 cost[다음지점] 값 갱신
 */
 using namespace std;
 
-int n, m, a, b;
 int INF = 1e9;
-vector<pair<int, int>> vec[1001];
-int cost[1001];
-int prevs[1001];
 
-priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+vector<pair<int, int>> grid[801];
+
+int distanceVec(int A, int B)
+{
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
+    int dist[801];
+    fill(dist, dist + 801, INF);
+    dist[A] = 0;
+    pq.push({0, A});
+
+    while (!pq.empty())
+    {
+        int distance = pq.top().first;
+        int node = pq.top().second;
+
+        pq.pop();
+
+        if (distance > dist[node])
+            continue;
+
+        if (node == B)
+        {
+            return dist[node];
+        }
+
+        for (int i = 0; i < grid[node].size(); i++)
+        {
+            int end = grid[node][i].first;
+            int dt = grid[node][i].second;
+
+            if (dist[node] + dt < dist[end])
+            {
+                dist[end] = dist[node] + dt;
+                pq.push({dist[end], end});
+            }
+        }
+    }
+
+    return INF;
+}
 
 int main()
 {
@@ -42,65 +68,31 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    cin >> n >> m;
+    int N, E, V1, V2;
 
-    for (int i = 0; i < m; i++)
+    cin >> N >> E;
+
+    for (int i = 0; i < E; i++)
     {
-        int start, end, money;
-
-        cin >> start >> end >> money;
-
-        vec[start].push_back({end, money});
+        int start, end, distance;
+        cin >> start >> end >> distance;
+        grid[start].push_back({end, distance});
+        grid[end].push_back({start, distance});
     }
 
-    cin >> a >> b;
+    cin >> V1 >> V2;
 
-    fill(cost, cost + 1001, INF);
-    cost[a] = 0;
-    pq.push({0, a});
+    long long dtA = (long long)distanceVec(1, V1) + distanceVec(V1, V2) + distanceVec(V2, N);
+    long long dtB = (long long)distanceVec(1, V2) + distanceVec(V2, V1) + distanceVec(V1, N);
 
-    while (!pq.empty())
+    long long dt = dtA < dtB ? dtA : dtB;
+
+    if (dt >= INF)
     {
-        int money = pq.top().first;
-        int node = pq.top().second;
-
-        pq.pop();
-        if (money > cost[node])
-            continue;
-        if (node == b)
-        {
-            cout << money << "\n";
-            vector<int> v;
-            int end = b;
-            while (end != a)
-            {
-                v.push_back(end);
-                end = prevs[end];
-            }
-            v.push_back(a);
-
-            cout << v.size() << "\n";
-            reverse(v.begin(), v.end());
-
-            for (int i = 0; i < v.size(); i++)
-            {
-                cout << v[i] << " ";
-            }
-            return 0;
-        }
-        for (int i = 0; i < vec[node].size(); i++)
-        {
-            int vecF = vec[node][i].first;
-            int vecS = vec[node][i].second;
-
-            if (cost[node] + vecS < cost[vecF])
-            {
-                cost[vecF] = cost[node] + vecS;
-                pq.push({cost[vecF], vecF});
-                prevs[vecF] = node;
-            }
-        }
+        cout << -1;
     }
+    else
+        cout << dt;
 
     return 0;
 }
