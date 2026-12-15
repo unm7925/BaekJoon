@@ -1,65 +1,57 @@
 #include <bits/stdc++.h>
 
 /* 문제 수도 코드
-    int N E V1 V2 선언
-    int INF = 1e9;
+    int N M X INF 선언
+    INF = 1e9;
 
-    vector<pair<int,int>> grid[800];
-
-    함수 안 int dist[801];
-
-    함수 안 pq<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>> pq;
-
-    함수 안 dist, pq → 전역이면 이전 호출 결과가 남아서 다음 구간 계산에 섞임
-
-    for문 돌릴 때 start, end 벡터에 푸시백 하는거 반대로도 푸시백해줌 ( 양방이라서 )
-    4. inf 값합산으로 값범위 터져서 ?
+    vector<pair<int,int>> start랑 end 두개 만듦 ( 왕복 이기에 )
+    pq ( 순환 게산용 )
+    int times[2001]; 시간 저장용
 
 */
 using namespace std;
 
+int N, M, X;
 int INF = 1e9;
 
-vector<pair<int, int>> grid[801];
+vector<pair<int, int>> start[1001];
 
-int distanceVec(int A, int B)
+vector<pair<int, int>> endPoint[1001];
+
+vector<int> dijkstra(vector<pair<int, int>> graph[], int from)
 {
     priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 
-    int dist[801];
-    fill(dist, dist + 801, INF);
-    dist[A] = 0;
-    pq.push({0, A});
+    vector<int> dist(N + 1, INF);
+
+    dist[from] = 0;
+
+    pq.push({0, from});
 
     while (!pq.empty())
     {
-        int distance = pq.top().first;
+        int cost = pq.top().first;
         int node = pq.top().second;
 
         pq.pop();
 
-        if (distance > dist[node])
+        if (dist[node] < cost)
             continue;
 
-        if (node == B)
+        for (int i = 0; i < graph[node].size(); i++)
         {
-            return dist[node];
-        }
+            int startNode = graph[node][i].first;
+            int startCost = graph[node][i].second;
 
-        for (int i = 0; i < grid[node].size(); i++)
-        {
-            int end = grid[node][i].first;
-            int dt = grid[node][i].second;
-
-            if (dist[node] + dt < dist[end])
+            if (dist[node] + startCost < dist[startNode])
             {
-                dist[end] = dist[node] + dt;
-                pq.push({dist[end], end});
+                dist[startNode] = dist[node] + startCost;
+                pq.push({dist[startNode], startNode});
             }
         }
     }
 
-    return INF;
+    return dist;
 }
 
 int main()
@@ -68,31 +60,31 @@ int main()
     cin.tie(NULL);
     cout.tie(NULL);
 
-    int N, E, V1, V2;
+    cin >> N >> M >> X;
 
-    cin >> N >> E;
-
-    for (int i = 0; i < E; i++)
+    for (int i = 0; i < M; i++)
     {
-        int start, end, distance;
-        cin >> start >> end >> distance;
-        grid[start].push_back({end, distance});
-        grid[end].push_back({start, distance});
+        int s, e, t;
+        cin >> s >> e >> t;
+
+        start[s].push_back({e, t});
+
+        endPoint[e].push_back({s, t});
     }
 
-    cin >> V1 >> V2;
-
-    long long dtA = (long long)distanceVec(1, V1) + distanceVec(V1, V2) + distanceVec(V2, N);
-    long long dtB = (long long)distanceVec(1, V2) + distanceVec(V2, V1) + distanceVec(V1, N);
-
-    long long dt = dtA < dtB ? dtA : dtB;
-
-    if (dt >= INF)
+    vector<int> back = dijkstra(start, X);
+    vector<int> go = dijkstra(endPoint, X);
+    int max = -1;
+    for (int i = 1; i <= N; i++)
     {
-        cout << -1;
+        if (back[i] == INF || go[i] == INF)
+            continue;
+        if (back[i] + go[i] > max)
+        {
+            max = back[i] + go[i];
+        }
     }
-    else
-        cout << dt;
 
+    cout << max;
     return 0;
 }
