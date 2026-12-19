@@ -1,16 +1,17 @@
 #include <bits/stdc++.h>
 
 /* 문제 수도 코드
-    int n,m; 도시, 버스
-    int INF = 1e9;
-    int grid[101][101];
-
+    int n,m;
+    int cnt[32001] => x 앞에 있어야 할 숫자 갯수
+    vector<int> vec[32001] => x보다 뒤에 있을 숫자들 꺼내는 용도
+    queue<int> que => 앞에서부터 천천히 꺼내는 용도
 */
 using namespace std;
 
 int N, M;
-int INF = 1e9;
-int grid[101][101];
+int cnt[32001];
+vector<int> vec[32001];
+queue<int> que;
 
 int main()
 {
@@ -20,48 +21,36 @@ int main()
 
     cin >> N >> M;
 
-    fill(&grid[0][0], &grid[0][0] + 101 * 101, INF);
-
-    for (int i = 1; i <= N; i++)
-    {
-        grid[i][i] = 0;
-    }
-
     for (int i = 0; i < M; i++)
     {
-        int start, end, cost;
-        cin >> start >> end >> cost;
-
-        if (grid[start][end] > cost)
-        {
-            grid[start][end] = cost;
-        }
-    }
-
-    for (int k = 1; k <= N; k++)
-    {
-        for (int i = 1; i <= N; i++)
-        {
-            for (int j = 1; j <= N; j++)
-            {
-                if (grid[i][j] >= grid[i][k] + grid[k][j])
-                {
-                    grid[i][j] = grid[i][k] + grid[k][j];
-                }
-            }
-        }
+        int a, b;
+        cin >> a >> b;
+        vec[a].push_back(b);
+        cnt[b]++;
     }
 
     for (int i = 1; i <= N; i++)
     {
-        for (int j = 1; j <= N; j++)
+        if (cnt[i] == 0)
         {
-            if (grid[i][j] == INF)
-                cout << 0 << " ";
-            else
-                cout << grid[i][j] << " ";
+            que.push(i);
         }
-        cout << "\n";
+    }
+
+    while (!que.empty())
+    {
+        int x = que.front();
+
+        que.pop();
+        cout << x << " ";
+
+        for (int i = 0; i < vec[x].size(); i++)
+        {
+            int y = vec[x][i];
+            cnt[y]--;
+            if (cnt[y] == 0)
+                que.push(y);
+        }
     }
 
     return 0;
